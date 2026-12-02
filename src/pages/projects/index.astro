@@ -1,0 +1,123 @@
+---
+import PageHeader from '../../components/PageHeader.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getProjects } from '../../lib/content';
+
+const projects = await getProjects();
+
+// Offer the most common technologies as filters (vanilla JS; hidden without JavaScript).
+const counts = new Map<string, number>();
+for (const project of projects) {
+  for (const tech of project.data.stack) counts.set(tech, (counts.get(tech) ?? 0) + 1);
+}
+const filters = [...counts]
+  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  .slice(0, 12)
+  .map(([tech]) => tech);
+---
+
+<BaseLayout
+  title="Projects"
+  description="Selected projects and case studies: problem, stack, architecture and outcomes."
+  searchable={false}
+>
+  <div class="wrap">
+    <PageHeader
+      command="ls -la ./projects"
+      title="Projects"
+      description="Selected work. Each one is a short case study: the problem, the stack and architecture, and what changed."
+    />
+
+    {
+      filters.length > 1 && (
+        <div
+          class="mb-8 flex flex-wrap items-center gap-2"
+          role="group"
+          aria-label="Filter projects by technology"
+          data-requires-js
+        >
+          <span class="mr-1 font-mono text-xs text-muted" aria-hidden="true">
+            --filter
+          </span>
+          <button type="button" class="filter-chip" data-filter="" aria-pressed="true">
+            all
+          </button>
+          {filters.map((tech) => (
+            <button type="button" class="filter-chip" data-filter={tech} aria-pressed="false">
+              {tech}
+            </button>
+          ))}
+        </div>
+      )
+    }
+
+    <ul class="grid grid-cols-1 gap-6 md:grid-cols-2" data-project-list>
+      {
+        projects.map((project) => (
+          <li data-stack={JSON.stringify(project.data.stack)}>
+            <ProjectCard project={project} headingLevel="h2" maxStack={6} />
+          </li>
+        ))
+      }
+    </ul>
+    <p class="mt-6 font-mono text-sm text-muted" data-filter-status role="status" aria-live="polite">
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  .filter-chip {
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    padding: 0.25rem 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+    cursor: pointer;
+    transition:
+      color 150ms,
+      border-color 150ms;
+  }
+  .filter-chip:hover {
+    color: var(--fg);
+    border-color: var(--border-strong);
+  }
+  .filter-chip[aria-pressed='true'] {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+</style>
+
+<script>
+  const chips = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const items = document.querySelectorAll<HTMLLIElement>('[data-project-list] > li');
+  const status = document.querySelector<HTMLElement>('[data-filter-status]');
+
+  function apply(filter: string) {
+    let visible = 0;
+    items.forEach((item) => {
+      const stack = JSON.parse(item.dataset.stack ?? '[]') as string[];
+      const show = !filter || stack.includes(filter);
+      item.hidden = !show;
+      if (show) visible += 1;
+    });
+    chips.forEach((chip) => chip.setAttribute('aria-pressed', String(chip.dataset.filter === filter)));
+    if (status) {
+      status.textContent = filter
+        ? `${visible} of ${items.length} projects use ${filter}`
+        : '';
+    }
+    const params = new URLSearchParams(window.location.search);
+    if (filter) params.set('stack', filter);
+    else params.delete('stack');
+    const query = params.toString();
+    history.replaceState(null, '', `${window.location.pathname}${query ? `?${query}` : ''}`);
+  }
+
+  chips.forEach((chip) => chip.addEventListener('click', () => apply(chip.dataset.filter ?? '')));
+
+  const initial = new URLSearchParams(window.location.search).get('stack');
+  if (initial && [...chips].some((chip) => chip.dataset.filter === initial)) apply(initial);
+</script>

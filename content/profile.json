@@ -1,0 +1,29 @@
+{
+  "name": "Your Name",
+  "handle": "yourname",
+  "role": "Software Developer · Individual Contributor · Architect",
+  "tagline": "13 yrs · Full-stack · Architect · AI",
+  "headline": "I design and ship full-stack systems end to end — Java and MERN/MEAN services, MongoDB and PostgreSQL data models, and AI/data platforms built on Azure Data Factory, Databricks and RAG pipelines. I also lead and mentor engineering teams.",
+  "description": "Software developer and architect with 13 years of full-stack experience across Java, MERN/MEAN, MongoDB, PostgreSQL, Azure Data Factory, Databricks and RAG pipelines.",
+  "location": "Your City, Country",
+  "email": "you@example.com",
+  "resumeUrl": "/resume.pdf",
+  "availability": "Open to senior IC, staff and architect roles.",
+  "socials": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/your-username",
+      "icon": "github"
+    },
+    {
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/in/your-username",
+      "icon": "linkedin"
+    },
+    {
+      "label": "X",
+      "url": "https://x.com/your-username",
+      "icon": "x"
+    }
+  ]
+}

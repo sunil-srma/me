@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="ui-monospace, 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace">
+  <title>RAG assistant: ingest, retrieve and generate stages</title>
+  <defs>
+    <pattern id="g" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#27272a" stroke-opacity=".6"/></pattern>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0l10 5-10 5z" fill="#4ade80"/></marker>
+  </defs>
+  <rect width="1200" height="630" fill="#09090b"/>
+  <rect width="1200" height="630" fill="url(#g)"/>
+  <text x="60" y="78" font-size="22" fill="#8b949e">// enterprise-rag-assistant · architecture</text>
+
+  <g font-size="20">
+    <!-- ingest -->
+    <rect x="60" y="120" width="330" height="400" rx="14" fill="#0f0f12" stroke="#3f3f46" stroke-width="2"/>
+    <text x="84" y="160" font-size="24" font-weight="700" fill="#4ade80">01 ingest</text>
+    <g fill="#d4d4d8">
+      <rect x="84" y="186" width="282" height="52" rx="8" fill="#18181b" stroke="#27272a"/><text x="104" y="219">wiki · sharepoint</text>
+      <rect x="84" y="254" width="282" height="52" rx="8" fill="#18181b" stroke="#27272a"/><text x="104" y="287">ADF → parse PDFs</text>
+      <rect x="84" y="322" width="282" height="52" rx="8" fill="#18181b" stroke="#27272a"/><text x="104" y="355">chunk by heading</text>
+      <rect x="84" y="390" width="282" height="52" rx="8" fill="#18181b" stroke="#27272a"/><text x="104" y="423">embed + ACL tags</text>
+    </g>
+    <text x="84" y="486" fill="#a5d6ff">→ pgvector</text>
+
+    <!-- retrieve -->
+    <rect x="435" y="120" width="330" height="400" rx="14" fill="#0f0f12" stroke="#3f3f46" stroke-width="2"/>
+    <text x="459" y="160" font-size="24" font-weight="700" fill="#79c0ff">02 retrieve</text>
+    <g fill="#d4d4d8">
+      <rect x="459" y="186" width="282" height="52" rx="8" fill="#18181b" stroke="#27272a"/><text x="479" y="219">filter by permission</text>
+      <rect x="459" y="254" width="282" height="52" rx="8" fill="#18181b" stroke="#27272a"/><text x="479" y="287">hybrid: bm25 + vector</text>
+      <rect x="459" y="322" width="282" height="52" rx="8" fill="#18181b" stroke="#27272a"/><text x="479" y="355">rerank top-k</text>
+      <rect x="459" y="390" width="282" height="52" rx="8" fill="#18181b" stroke="#27272a"/><text x="479" y="423">score threshold</text>
+    </g>
+    <text x="459" y="486" fill="#a5d6ff">→ context window</text>
+
+    <!-- generate -->
+    <rect x="810" y="120" width="330" height="400" rx="14" fill="#0f0f12" stroke="#3f3f46" stroke-width="2"/>
+    <text x="834" y="160" font-size="24" font-weight="700" fill="#d2a8ff">03 generate</text>
+    <g fill="#d4d4d8">
+      <rect x="834" y="186" width="282" height="52" rx="8" fill="#18181b" stroke="#27272a"/><text x="854" y="219">grounded prompt</text>
+      <rect x="834" y="254" width="282" height="52" rx="8" fill="#18181b" stroke="#27272a"/><text x="854" y="287">cite every claim</text>
+      <rect x="834" y="322" width="282" height="52" rx="8" fill="#18181b" stroke="#27272a"/><text x="854" y="355">refuse if no source</text>
+      <rect x="834" y="390" width="282" height="52" rx="8" fill="#18181b" stroke="#27272a"/><text x="854" y="423">eval on golden set</text>
+    </g>
+    <text x="834" y="486" fill="#a5d6ff">→ answer + citations</text>
+  </g>
+
+  <g stroke="#4ade80" stroke-width="3" fill="none" marker-end="url(#a)">
+    <path d="M392 320h40"/>
+    <path d="M767 320h40"/>
+  </g>
+  <text x="60" y="574" font-size="20" fill="#a1a1aa"><tspan fill="#4ade80">$</tspan> 40k+ docs · 92% correct &amp; cited · no source → no answer</text>
+</svg>

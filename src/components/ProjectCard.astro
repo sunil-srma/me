@@ -1,0 +1,61 @@
+---
+import type { Project } from '../lib/content';
+import { toIdentifier } from '../lib/format';
+import { url } from '../lib/url';
+
+interface Props {
+  project: Project;
+  headingLevel?: 'h2' | 'h3';
+  /** Max technologies listed before collapsing into a "+N" comment. */
+  maxStack?: number;
+}
+
+const { project, headingLevel = 'h3', maxStack = 5 } = Astro.props;
+const { title, summary, stack, role, year, featured } = project.data;
+const Heading = headingLevel;
+const href = url(`/projects/${project.id}/`);
+const identifier = toIdentifier(project.id);
+const shown = stack.slice(0, maxStack);
+const hidden = stack.length - shown.length;
+---
+
+<article
+  class="project-card group relative flex h-full flex-col overflow-hidden rounded-xl border border-border bg-surface transition-colors duration-200 hover:border-accent/60"
+>
+  <div
+    class="flex items-center justify-between gap-3 border-b border-border bg-surface-2 px-4 py-2 font-mono text-xs text-muted"
+  >
+    <span class="truncate"><span aria-hidden="true">projects/</span>{project.id}.ts</span>
+    <span class="shrink-0">
+      {featured && <span class="text-accent">★ featured · </span>}
+      <time datetime={String(year)}>{year}</time>
+    </span>
+  </div>
+
+  <div class="code-lines flex-1 py-4 font-mono text-[0.8125rem] leading-6">
+    <p class="ln text-tok-comment">
+      <span aria-hidden="true">/** </span>{summary}<span aria-hidden="true"> */</span>
+    </p>
+    <p class="ln text-tok-comment">
+      <span aria-hidden="true">// @role </span><span class="sr-only">Role: </span>{role}
+    </p>
+    <p class="ln" aria-hidden="true">
+      <span class="text-tok-keyword">export const</span>
+      <span class="text-tok-fn">{identifier}</span>
+      <span class="text-tok-punct">= {'{'}</span>
+    </p>
+    {/* The next two lines stay on one source line each: line breaks between inline tags would render as stray spaces in the "code". */}
+    <Heading class="ln ln-indent font-mono text-[0.8125rem] leading-6 font-normal tracking-normal">
+      <span aria-hidden="true"><span class="text-tok-prop">title</span><span class="text-tok-punct">: </span></span><a href={href} class="stretched-link text-tok-string font-medium group-hover:underline"><span aria-hidden="true">"</span>{title}<span aria-hidden="true">"</span></a><span class="text-tok-punct" aria-hidden="true">,</span>
+    </Heading>
+    <div class="ln ln-indent">
+      <span aria-hidden="true"><span class="text-tok-prop">stack</span><span class="text-tok-punct">: [</span></span><ul class="inline" aria-label="Tech stack">{shown.map((tech, index) => <li class="inline"><span class="text-tok-string"><span aria-hidden="true">"</span>{tech}<span aria-hidden="true">"</span></span>{index < shown.length - 1 && <span class="text-tok-punct" aria-hidden="true">, </span>}</li>)}</ul>{hidden > 0 && <span class="text-tok-comment"><span aria-hidden="true"> /*</span> +{hidden} more<span aria-hidden="true"> */</span></span>}<span class="text-tok-punct" aria-hidden="true">],</span>
+    </div>
+    <p class="ln" aria-hidden="true">
+      <span class="text-tok-punct">{'};'}</span>
+      <span class="text-tok-comment transition-colors group-hover:text-accent"
+        >// read case study →</span
+      >
+    </p>
+  </div>
+</article>

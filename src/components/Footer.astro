@@ -1,0 +1,68 @@
+---
+import Icon from './Icon.astro';
+import Kbd from './ui/Kbd.astro';
+import type { Profile } from '../lib/content';
+import { SITE } from '../lib/site';
+import { url } from '../lib/url';
+
+interface Props {
+  profile: Profile;
+}
+
+const { profile } = Astro.props;
+const year = new Date().getFullYear();
+const secondary = [
+  { href: url('/uses/'), label: 'uses' },
+  { href: url('/writing/rss.xml'), label: 'rss' },
+  { href: url('/sitemap-index.xml'), label: 'sitemap' },
+];
+---
+
+<footer class="mt-24 border-t border-border">
+  <div class="wrap grid grid-cols-1 gap-8 py-10 font-mono text-sm text-muted md:grid-cols-[1fr_auto] md:items-end">
+    <div class="space-y-3">
+      <p class="text-fg">
+        <span class="text-accent" aria-hidden="true">$</span> echo "thanks for reading"
+      </p>
+      <p>
+        © {year}
+        {profile.name} · <a class="underline-offset-4 hover:text-fg hover:underline" href={SITE.repoUrl}
+          >source</a
+        > (MIT) · built with Astro
+      </p>
+      <p class="hidden items-center gap-2 md:flex" data-requires-js>
+        press <Kbd palette /> to jump anywhere
+      </p>
+    </div>
+
+    <div class="space-y-4 md:text-right">
+      <ul class="flex flex-wrap gap-x-4 gap-y-1 md:justify-end" aria-label="More pages">
+        {
+          secondary.map((item) => (
+            <li>
+              <a class="hover:text-fg" href={item.href}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <ul class="flex gap-1 md:justify-end" aria-label="Social profiles">
+        {
+          profile.socials.map((social) => (
+            <li>
+              <a
+                href={social.url}
+                rel="me noopener noreferrer"
+                target="_blank"
+                class="inline-flex size-9 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-fg"
+              >
+                <Icon name={social.icon} size={18} label={`${social.label} (opens in a new tab)`} />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</footer>

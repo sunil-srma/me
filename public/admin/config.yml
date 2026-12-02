@@ -1,0 +1,244 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms@5/schema/sveltia-cms.json
+#
+# Sveltia CMS configuration — https://sveltiacms.app/docs
+# Every field here mirrors the zod schemas in src/content.config.ts. If you add a field in one
+# place, add it in the other; the build fails on content that doesn't match the schema.
+
+backend:
+  name: github
+  repo: your-username/your-username.github.io
+  branch: main
+  # URL of your sveltia-cms-auth Cloudflare Worker (see README → "CMS sign-in").
+  # Without it you can still sign in with a GitHub personal access token.
+  # base_url: https://sveltia-cms-auth.<your-subdomain>.workers.dev
+  commit_messages:
+    create: 'content({{collection}}): create “{{slug}}”'
+    update: 'content({{collection}}): update “{{slug}}”'
+    delete: 'content({{collection}}): delete “{{slug}}”'
+    uploadMedia: 'media: upload “{{path}}”'
+    deleteMedia: 'media: delete “{{path}}”'
+
+# Uploaded files are committed to public/uploads and served from /uploads.
+media_folder: public/uploads
+public_folder: /uploads
+
+output:
+  omit_empty_optional_fields: true
+  json:
+    indent_style: space
+    indent_size: 2
+
+collections:
+  - name: projects
+    label: Projects
+    label_singular: Project
+    description: Case studies shown on /projects. Featured projects also appear on the home page.
+    icon: deployed_code
+    folder: content/projects
+    create: true
+    slug: '{{title}}'
+    summary: '{{title}} · {{year}}'
+    preview_path: projects/{{slug}}/
+    sortable_fields: [title, year, featured]
+    view_filters:
+      - label: Featured
+        field: featured
+        pattern: true
+      - label: Drafts
+        field: draft
+        pattern: true
+    fields:
+      - { name: title, label: Title, widget: string }
+      - name: summary
+        label: Summary
+        widget: text
+        maxlength: 280
+        hint: One or two sentences. Shown on cards, in search results and as the meta description.
+      - { name: role, label: Your role, widget: string, hint: 'e.g. Lead Architect, Tech Lead, Senior Engineer' }
+      - { name: year, label: Year, widget: number, value_type: int, min: 1990, max: 2100 }
+      - name: stack
+        label: Stack
+        widget: list
+        min: 1
+        hint: Comma-separated, most important first. The first five appear on the card.
+      - name: links
+        label: Links
+        label_singular: Link
+        widget: list
+        required: false
+        summary: '{{label}} → {{url}}'
+        fields:
+          - { name: label, label: Label, widget: string }
+          - name: url
+            label: URL
+            widget: string
+            pattern: ['^(https?://|mailto:|/(?!/))', 'Use an https:// URL, a mailto: link or a path starting with /']
+      - { name: featured, label: Featured on home page, widget: boolean, default: false }
+      - { name: cover, label: Cover image, widget: image, required: false, hint: '1200×630 (1.91:1) works best. PNG, JPG, WebP or SVG. PNG/JPG/WebP covers are also used as the social preview image.' }
+      - { name: coverAlt, label: Cover alt text, widget: string, required: false, hint: Describe what the image shows for screen-reader users. }
+      - { name: draft, label: Draft (hidden from the live site), widget: boolean, default: false }
+      - name: body
+        label: Case study
+        widget: markdown
+        default: "## Problem\n\nWhat was broken, slow or missing — and why it mattered.\n\n## Stack & architecture\n\nThe moving parts and how they fit together. Diagrams welcome.\n\n## My role\n\nWhat you owned and decided.\n\n## Outcomes\n\n- Measurable result one\n- Measurable result two\n"
+
+  - name: experience
+    label: Experience
+    label_singular: Role
+    description: Timeline on /experience. Leave “End” empty for your current role.
+    icon: work_history
+    folder: content/experience
+    create: true
+    identifier_field: company
+    slug: '{{company}}-{{role}}'
+    summary: "{{role}} @ {{company}} · {{start | date('YYYY')}}"
+    sortable_fields: [company, start]
+    fields:
+      - { name: company, label: Company, widget: string }
+      - { name: role, label: Role, widget: string }
+      - { name: start, label: Start, widget: datetime, type: date }
+      - { name: end, label: End, widget: datetime, type: date, required: false, hint: Leave empty if this is your current role. }
+      - { name: location, label: Location, widget: string, hint: 'e.g. Remote, or City, Country' }
+      - name: url
+        label: Company website
+        widget: string
+        required: false
+        pattern: ['^(https?://|/(?!/))', 'Use an https:// URL']
+      - name: highlights
+        label: Highlights
+        label_singular: Highlight
+        widget: list
+        required: false
+        field: { name: highlight, label: Highlight, widget: string }
+        hint: One achievement per item. Lead with impact.
+      - { name: stack, label: Stack, widget: list, required: false }
+      - { name: body, label: Details, widget: markdown, required: false }
+
+  - name: posts
+    label: Writing
+    label_singular: Post
+    description: Articles on /writing and in the RSS feed.
+    icon: article
+    folder: content/posts
+    create: true
+    slug: '{{title}}'
+    summary: "{{title}} · {{date | date('YYYY-MM-DD')}}{{draft | ternary(' · draft', '')}}"
+    preview_path: writing/{{slug}}/
+    sortable_fields: [title, date]
+    view_filters:
+      - label: Drafts
+        field: draft
+        pattern: true
+    fields:
+      - { name: title, label: Title, widget: string }
+      - name: description
+        label: Description
+        widget: text
+        maxlength: 300
+        hint: Used in the post list, the RSS feed and social previews.
+      - { name: date, label: Published, widget: datetime, type: date, default: '{{now}}' }
+      - { name: updated, label: Last updated, widget: datetime, type: date, required: false }
+      - { name: tags, label: Tags, widget: list, required: false }
+      - { name: cover, label: Social image, widget: image, required: false, hint: 'PNG/JPG, 1200×630. Falls back to the site default.' }
+      - { name: draft, label: Draft (hidden from the live site), widget: boolean, default: false }
+      - name: body
+        label: Body
+        widget: markdown
+        hint: 'Fenced code blocks are highlighted with Shiki. Add title="file.ts" after the language for a file name.'
+
+singletons:
+  - name: profile
+    label: Profile
+    icon: person
+    file: content/profile.json
+    format: json
+    fields:
+      - { name: name, label: Name, widget: string }
+      - { name: handle, label: Handle, widget: string, hint: 'Short username, e.g. for the terminal prompt. Letters, numbers, ".", "_" and "-".', pattern: ['^[A-Za-z0-9._-]+$', 'Letters, numbers, ".", "_" or "-" only'] }
+      - { name: role, label: Role, widget: string }
+      - { name: tagline, label: Tagline, widget: string, hint: Shown under your name in the hero. }
+      - { name: headline, label: Headline, widget: text, hint: A short paragraph for the home page. }
+      - { name: description, label: Meta description, widget: text, maxlength: 300, hint: Default description for search engines and social cards. }
+      - { name: location, label: Location, widget: string }
+      - { name: email, label: Email, widget: string, type: email }
+      - name: resumeUrl
+        label: Résumé
+        widget: file
+        choose_url: true
+        accept: application/pdf
+        hint: Upload a PDF or enter a path/URL. The default is /resume.pdf (public/resume.pdf).
+      - { name: availability, label: Availability, widget: string, required: false, hint: 'Optional status line, e.g. “Open to staff roles”.' }
+      - name: twitterHandle
+        label: X / Twitter handle
+        widget: string
+        required: false
+        hint: Used for Twitter card attribution, e.g. @yourname.
+        pattern: ['^@?\w{1,15}$', 'A handle like @yourname']
+      - name: socials
+        label: Social links
+        label_singular: Social link
+        widget: list
+        required: false
+        summary: '{{label}}'
+        fields:
+          - { name: label, label: Label, widget: string }
+          - { name: url, label: URL, widget: string, type: url }
+          - name: icon
+            label: Icon
+            widget: select
+            options: [github, linkedin, x, mastodon, bluesky, stackoverflow, youtube, website]
+
+  - name: skills
+    label: Skills
+    icon: psychology
+    file: content/skills.json
+    format: json
+    fields:
+      - name: groups
+        label: Groups
+        label_singular: Group
+        widget: list
+        min: 1
+        summary: '{{title}}'
+        fields:
+          - { name: title, label: Title, widget: string, hint: 'e.g. Languages, Frontend, Backend, Databases, AI & Data, Leadership' }
+          - { name: description, label: Description, widget: string, required: false }
+          - name: items
+            label: Skills
+            label_singular: Skill
+            widget: list
+            min: 1
+            summary: '{{name}} ({{level}})'
+            fields:
+              - { name: name, label: Name, widget: string }
+              - name: level
+                label: Level
+                widget: select
+                required: false
+                options:
+                  - { label: Expert, value: expert }
+                  - { label: Advanced, value: advanced }
+                  - { label: Proficient, value: proficient }
+              - { name: note, label: Note, widget: string, required: false }
+
+  - divider: true
+
+  - name: about
+    label: About page
+    icon: badge
+    file: content/pages/about.md
+    preview_path: about/
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: description, label: Description, widget: text, maxlength: 300 }
+      - { name: body, label: Body, widget: markdown }
+
+  - name: uses
+    label: Uses page
+    icon: keyboard
+    file: content/pages/uses.md
+    preview_path: uses/
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: description, label: Description, widget: text, maxlength: 300 }
+      - { name: body, label: Body, widget: markdown }

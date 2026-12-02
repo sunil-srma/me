@@ -1,0 +1,13 @@
+dist
+.astro
+node_modules
+pnpm-lock.yaml
+
+# Content is written by the CMS in its own format; formatting it here would only create noisy diffs.
+public/admin/config.yml
+content/**/*.md
+content/**/*.json
+
+# prettier-plugin-astro re-wraps inline markup and ignores htmlWhitespaceSensitivity, which adds
+# visible spaces to the terminal/code-styled text (e.g. "./ projects"). Format .astro files by hand.
+*.astro

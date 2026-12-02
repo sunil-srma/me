@@ -1,0 +1,45 @@
+---
+import type { Post } from '../lib/content';
+import { formatDate, readingTime, toISODate } from '../lib/format';
+import { url } from '../lib/url';
+
+interface Props {
+  posts: Post[];
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { posts, headingLevel = 'h3' } = Astro.props;
+const Heading = headingLevel;
+---
+
+<ul class="divide-y divide-border border-y border-border">
+  {
+    posts.map((post) => (
+      <li class="group relative py-5">
+        <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-6">
+          <p class="shrink-0 font-mono text-xs text-muted sm:w-28">
+            <time datetime={toISODate(post.data.date)}>{formatDate(post.data.date)}</time>
+          </p>
+          <div class="min-w-0 flex-1">
+            <Heading class="font-sans text-base font-medium tracking-normal text-fg sm:text-lg">
+              <a href={url(`/writing/${post.id}/`)} class="stretched-link group-hover:text-accent">
+                {post.data.title}
+              </a>
+              {post.data.draft && <span class="ml-2 font-mono text-xs text-tok-keyword">[draft]</span>}
+            </Heading>
+            <p class="mt-1 line-clamp-2 text-sm text-muted">{post.data.description}</p>
+            <p class="mt-2 font-mono text-xs text-muted">
+              {readingTime(post.body)} min read
+              {post.data.tags.length > 0 && (
+                <>
+                  <span aria-hidden="true"> · </span>
+                  {post.data.tags.map((tag) => `#${tag}`).join(' ')}
+                </>
+              )}
+            </p>
+          </div>
+        </div>
+      </li>
+    ))
+  }
+</ul>

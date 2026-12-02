@@ -1,0 +1,19 @@
+---
+import { render } from 'astro:content';
+import PageHeader from '../components/PageHeader.astro';
+import Prose from '../components/Prose.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPage } from '../lib/content';
+
+const page = await getPage('uses');
+const { Content } = await render(page);
+---
+
+<BaseLayout title={page.data.title} description={page.data.description}>
+  <div class="wrap">
+    <PageHeader command="cat /uses" title={page.data.title} description={page.data.description} />
+    <Prose>
+      <Content />
+    </Prose>
+  </div>
+</BaseLayout>

@@ -1,0 +1,55 @@
+---
+import Terminal from '../components/Terminal.astro';
+import Kbd from '../components/ui/Kbd.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { NAV_LINKS } from '../lib/site';
+import { url } from '../lib/url';
+---
+
+<BaseLayout
+  title="404 — Not found"
+  description="This page does not exist."
+  noindex
+  searchable={false}
+>
+  <div class="wrap pt-16 sm:pt-24">
+    <Terminal title="bash — 404" class="mx-auto max-w-2xl">
+      <p class="text-muted">
+        <span class="text-accent" aria-hidden="true">$</span> cd <span data-missing-path>this-page</span>
+      </p>
+      <h1 class="mt-2 text-2xl font-semibold text-tok-keyword sm:text-3xl">
+        404: no such file or directory
+      </h1>
+      <p class="mt-4 font-sans text-soft">
+        The page you’re looking for moved, never existed, or is still being written.
+      </p>
+      <p class="mt-6 text-muted"><span class="text-accent" aria-hidden="true">$</span> ls ~</p>
+      <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+        <li><a class="text-accent underline-offset-4 hover:underline" href={url('/')}>home/</a></li>
+        {
+          NAV_LINKS.map((link) => (
+            <li>
+              <a class="text-accent underline-offset-4 hover:underline" href={url(link.href)}>
+                {link.label}/
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="mt-6 hidden items-center gap-2 text-xs text-muted sm:flex" data-requires-js>
+        <span aria-hidden="true">#</span> or press <Kbd palette /> to search
+      </p>
+    </Terminal>
+  </div>
+</BaseLayout>
+
+<script>
+  const target = document.querySelector('[data-missing-path]');
+  if (target) {
+    try {
+      target.textContent = decodeURIComponent(window.location.pathname);
+    } catch {
+      target.textContent = window.location.pathname;
+    }
+  }
+</script>

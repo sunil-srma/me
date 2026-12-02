@@ -1,0 +1,79 @@
+---
+import { render } from 'astro:content';
+import Icon from '../components/Icon.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Prose from '../components/Prose.astro';
+import Button from '../components/ui/Button.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getExperience, getPage, getProfile, getSkills } from '../lib/content';
+import { personSchema } from '../lib/schema';
+import { url } from '../lib/url';
+
+const [page, profile, skills, experience] = await Promise.all([
+  getPage('about'),
+  getProfile(),
+  getSkills(),
+  getExperience(),
+]);
+const { Content } = await render(page);
+const site = Astro.site ?? Astro.url;
+
+const earliest = experience.reduce<Date | undefined>(
+  (min, { data }) => (!min || data.start < min ? data.start : min),
+  undefined,
+);
+const years = earliest
+  ? Math.floor((Date.now() - earliest.valueOf()) / (365.25 * 24 * 3600 * 1000))
+  : undefined;
+const current = experience.find((entry) => !entry.data.end);
+
+const facts = [
+  { key: 'role', value: profile.role },
+  ...(current ? [{ key: 'now', value: `${current.data.role} @ ${current.data.company}` }] : []),
+  ...(years ? [{ key: 'experience', value: `${years}+ years` }] : []),
+  { key: 'location', value: profile.location },
+  ...(profile.availability ? [{ key: 'status', value: profile.availability }] : []),
+];
+---
+
+<BaseLayout
+  title={page.data.title}
+  description={page.data.description}
+  type="profile"
+  jsonLd={{
+    '@type': 'ProfilePage',
+    url: new URL(url('/about/'), site).href,
+    mainEntity: personSchema(profile, site, skills),
+  }}
+>
+  <div class="wrap">
+    <PageHeader command="cat about.md" title={page.data.title} description={page.data.description} />
+
+    <div class="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_18rem]">
+      <Prose class="min-w-0">
+        <Content />
+      </Prose>
+
+      <aside class="space-y-6 lg:sticky lg:top-24 lg:self-start" aria-label="Quick facts">
+        <dl class="space-y-3 rounded-xl border border-border bg-surface p-5 font-mono text-sm">
+          {
+            facts.map((fact) => (
+              <div>
+                <dt class="text-xs text-muted">{fact.key}</dt>
+                <dd class="mt-0.5 text-fg">{fact.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <div class="flex flex-wrap gap-2">
+          <Button href={url(profile.resumeUrl)} variant="primary">
+            <Icon name="file-text" size={15} /> resume.pdf
+          </Button>
+          <Button href={url('/contact/')}>
+            <Icon name="mail" size={15} /> contact
+          </Button>
+        </div>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>

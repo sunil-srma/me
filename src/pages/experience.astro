@@ -1,0 +1,118 @@
+---
+import { render } from 'astro:content';
+import PageHeader from '../components/PageHeader.astro';
+import Prose from '../components/Prose.astro';
+import Badge from '../components/ui/Badge.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getExperience } from '../lib/content';
+import { formatDuration, formatMonthYear, shortHash, toISODate } from '../lib/format';
+
+const entries = await getExperience();
+const rendered = await Promise.all(
+  entries.map(async (entry) => ({ entry, Content: (await render(entry)).Content })),
+);
+
+const earliest = entries.reduce<Date | undefined>(
+  (min, { data }) => (!min || data.start < min ? data.start : min),
+  undefined,
+);
+const totalYears = earliest
+  ? Math.floor((Date.now() - earliest.valueOf()) / (365.25 * 24 * 3600 * 1000))
+  : 0;
+---
+
+<BaseLayout
+  title="Experience"
+  description="Roles, companies and highlights from a career in full-stack engineering, architecture and team leadership."
+>
+  <div class="wrap">
+    <PageHeader
+      command="git log --decorate career"
+      title="Experience"
+      description={totalYears > 0
+        ? `${totalYears}+ years of building, shipping and leading — newest first.`
+        : 'Newest first.'}
+    />
+
+    <ol class="relative ml-1.5 border-l border-border sm:ml-2">
+      {
+        rendered.map(({ entry, Content }, index) => {
+          const { company, role, start, end, location, url, highlights, stack } = entry.data;
+          const current = !end;
+          return (
+            <li class="relative pb-14 pl-7 last:pb-0 sm:pl-10">
+              <span
+                aria-hidden="true"
+                class:list={[
+                  'absolute top-1.5 -left-[7px] size-3.5 rounded-full border-2 bg-bg',
+                  current ? 'border-accent' : 'border-border-strong',
+                ]}
+              />
+              <p class="font-mono text-xs text-muted">
+                <span class="text-tok-fn">commit {shortHash(`${company}${role}${toISODate(start)}`)}</span>
+                {current && <span class="ml-1 text-accent">(HEAD → main)</span>}
+                {index === entries.length - 1 && <span class="ml-1 text-tok-keyword">(initial)</span>}
+              </p>
+              <h2 class="mt-2 font-sans text-lg font-semibold tracking-tight text-fg sm:text-xl">
+                {role}
+                <span class="font-normal text-muted"> @ </span>
+                {url ? (
+                  <a
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="underline decoration-border-strong underline-offset-4 hover:text-accent hover:decoration-accent"
+                  >
+                    {company}
+                    <span class="sr-only"> (opens in a new tab)</span>
+                  </a>
+                ) : (
+                  company
+                )}
+              </h2>
+              <p class="mt-1 font-mono text-xs text-muted">
+                <time datetime={toISODate(start)}>{formatMonthYear(start)}</time>
+                <span aria-hidden="true"> — </span>
+                <span class="sr-only"> to </span>
+                {end ? <time datetime={toISODate(end)}>{formatMonthYear(end)}</time> : 'present'}
+                <span aria-hidden="true"> · </span>
+                {formatDuration(start, end)}
+                <span aria-hidden="true"> · </span>
+                {location}
+              </p>
+
+              {highlights.length > 0 && (
+                <ul class="mt-4 space-y-2 text-sm text-soft sm:text-base">
+                  {highlights.map((highlight) => (
+                    <li class="flex gap-3">
+                      <span aria-hidden="true" data-pagefind-ignore class="mt-px font-mono text-tok-string select-none">
+                        +
+                      </span>
+                      <span>{highlight}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {entry.body?.trim() && (
+                <Prose class="mt-4 text-sm sm:text-base">
+                  <Content />
+                </Prose>
+              )}
+
+              {stack.length > 0 && (
+                <ul class="mt-4 flex flex-wrap gap-1.5" aria-label={`Tech stack at ${company}`}>
+                  {stack.map((tech) => (
+                    <li>
+                      <Badge>{tech}</Badge>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          );
+        })
+      }
+    </ol>
+  </div>
+</BaseLayout>

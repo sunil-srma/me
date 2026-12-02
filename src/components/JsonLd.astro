@@ -1,0 +1,15 @@
+---
+interface Props {
+  /** One schema.org object or a list of them (emitted as a single @graph). */
+  data: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const { data } = Astro.props;
+const payload = Array.isArray(data)
+  ? { '@context': 'https://schema.org', '@graph': data }
+  : { '@context': 'https://schema.org', ...data };
+// Escape "<" so content can never close the script element early.
+const json = JSON.stringify(payload).replace(/</g, '\\u003c');
+---
+
+<script is:inline type="application/ld+json" set:html={json} />

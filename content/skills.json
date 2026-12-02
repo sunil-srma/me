@@ -1,0 +1,155 @@
+{
+  "groups": [
+    {
+      "title": "Languages",
+      "items": [
+        {
+          "name": "Java",
+          "level": "expert"
+        },
+        {
+          "name": "TypeScript",
+          "level": "expert"
+        },
+        {
+          "name": "JavaScript",
+          "level": "expert"
+        },
+        {
+          "name": "SQL",
+          "level": "advanced"
+        },
+        {
+          "name": "Python",
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "title": "Frontend",
+      "items": [
+        {
+          "name": "React",
+          "level": "expert"
+        },
+        {
+          "name": "Angular",
+          "level": "advanced"
+        },
+        {
+          "name": "HTML & CSS",
+          "level": "expert"
+        },
+        {
+          "name": "Tailwind CSS",
+          "level": "advanced"
+        },
+        {
+          "name": "Accessibility (WCAG)",
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "title": "Backend",
+      "items": [
+        {
+          "name": "Spring Boot",
+          "level": "expert"
+        },
+        {
+          "name": "Node.js",
+          "level": "expert"
+        },
+        {
+          "name": "Express",
+          "level": "expert"
+        },
+        {
+          "name": "REST & GraphQL APIs",
+          "level": "expert"
+        },
+        {
+          "name": "Microservices",
+          "level": "advanced"
+        },
+        {
+          "name": "Event-driven architecture",
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "title": "Databases",
+      "items": [
+        {
+          "name": "MongoDB",
+          "level": "expert",
+          "note": "schema design, aggregation, indexing"
+        },
+        {
+          "name": "PostgreSQL",
+          "level": "expert",
+          "note": "query tuning, partitioning"
+        },
+        {
+          "name": "Data modelling",
+          "level": "expert"
+        }
+      ]
+    },
+    {
+      "title": "AI & Data",
+      "items": [
+        {
+          "name": "Azure Data Factory",
+          "level": "advanced",
+          "note": "pipelines, orchestration"
+        },
+        {
+          "name": "Databricks",
+          "level": "advanced",
+          "note": "Spark, Delta Lake"
+        },
+        {
+          "name": "RAG pipelines",
+          "level": "advanced",
+          "note": "chunking, embeddings, evaluation"
+        },
+        {
+          "name": "Vector search",
+          "level": "proficient"
+        },
+        {
+          "name": "LLM integration",
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "title": "Leadership",
+      "items": [
+        {
+          "name": "Team leadership",
+          "level": "expert"
+        },
+        {
+          "name": "Mentoring",
+          "level": "expert"
+        },
+        {
+          "name": "Architecture & design reviews",
+          "level": "expert"
+        },
+        {
+          "name": "Technical roadmaps",
+          "level": "advanced"
+        },
+        {
+          "name": "Hiring & interviewing",
+          "level": "advanced"
+        }
+      ]
+    }
+  ]
+}

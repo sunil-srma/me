@@ -1,0 +1,27 @@
+---
+interface Props {
+  id: string;
+  title: string;
+  /** Optional "view all" link rendered on the right. */
+  href?: string;
+  linkLabel?: string;
+}
+const { id, title, href, linkLabel = 'view all' } = Astro.props;
+---
+
+<div class="mb-6 flex items-end justify-between gap-4">
+  <h2 id={id} class="text-lg font-semibold text-fg sm:text-xl">
+    <span class="text-accent" aria-hidden="true">#</span>
+    {title}
+  </h2>
+  {
+    href && (
+      <a href={href} class="group font-mono text-sm text-muted hover:text-accent">
+        {linkLabel}
+        <span aria-hidden="true" class="inline-block transition-transform group-hover:translate-x-0.5">
+          →
+        </span>
+      </a>
+    )
+  }
+</div>

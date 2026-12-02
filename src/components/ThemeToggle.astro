@@ -1,0 +1,43 @@
+---
+import Icon from './Icon.astro';
+import { buttonClass } from '../lib/ui';
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  data-requires-js
+  class={buttonClass({ variant: 'ghost', size: 'icon' })}
+  aria-label="Toggle color theme"
+  title="Toggle color theme"
+>
+  <Icon name="sun" size={18} class="hidden dark:block" />
+  <Icon name="moon" size={18} class="hidden light:block" />
+</button>
+
+<script>
+  import { THEME_EVENT, THEME_STORAGE_KEY, getTheme, setTheme, toggleTheme } from '../lib/theme';
+
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]');
+
+  const sync = () => {
+    const label = getTheme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+    buttons.forEach((button) => {
+      button.setAttribute('aria-label', label);
+      button.title = label;
+    });
+  };
+
+  buttons.forEach((button) => button.addEventListener('click', toggleTheme));
+  window.addEventListener(THEME_EVENT, sync);
+
+  // Keep other open tabs in sync with the saved preference.
+  window.addEventListener('storage', (event) => {
+    if (event.key !== THEME_STORAGE_KEY) return;
+    if (event.newValue === 'light' || event.newValue === 'dark') {
+      setTheme(event.newValue, { persist: false, animate: false });
+    }
+  });
+
+  sync();
+</script>

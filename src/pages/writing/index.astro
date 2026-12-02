@@ -1,0 +1,56 @@
+---
+import Icon from '../../components/Icon.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import PostList from '../../components/PostList.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPosts, type Post } from '../../lib/content';
+import { url } from '../../lib/url';
+
+const posts = await getPosts();
+const byYear = posts.reduce<Map<number, Post[]>>((groups, post) => {
+  const year = post.data.date.getUTCFullYear();
+  groups.set(year, [...(groups.get(year) ?? []), post]);
+  return groups;
+}, new Map());
+---
+
+<BaseLayout
+  title="Writing"
+  description="Notes on architecture, full-stack engineering, data platforms and RAG pipelines."
+  searchable={false}
+>
+  <div class="wrap">
+    <PageHeader
+      command="ls -t ./writing"
+      title="Writing"
+      description="Notes on architecture, full-stack engineering, data platforms and RAG — mostly things I wish I had read earlier."
+    >
+      <a
+        href={url('/writing/rss.xml')}
+        class="mt-5 inline-flex items-center gap-2 font-mono text-sm text-muted hover:text-accent"
+      >
+        <Icon name="rss" size={15} /> subscribe via RSS
+      </a>
+    </PageHeader>
+
+    {
+      posts.length === 0 ? (
+        <p class="font-mono text-sm text-muted">No posts yet — check back soon.</p>
+      ) : (
+        <div class="space-y-12">
+          {[...byYear].map(([year, yearPosts]) => (
+            <section aria-labelledby={`year-${year}`}>
+              <h2 id={`year-${year}`} class="mb-3 font-mono text-sm text-muted">
+                <span class="text-accent" aria-hidden="true">
+                  ##
+                </span>{' '}
+                {year}
+              </h2>
+              <PostList posts={yearPosts} />
+            </section>
+          ))}
+        </div>
+      )
+    }
+  </div>
+</BaseLayout>

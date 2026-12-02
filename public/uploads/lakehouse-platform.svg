@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="ui-monospace, 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace">
+  <title>Lakehouse data platform: sources flow through bronze, silver and gold layers into a serving database</title>
+  <defs>
+    <pattern id="g" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#27272a" stroke-opacity=".6"/></pattern>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0l10 5-10 5z" fill="#4ade80"/></marker>
+  </defs>
+  <rect width="1200" height="630" fill="#09090b"/>
+  <rect width="1200" height="630" fill="url(#g)"/>
+  <text x="60" y="78" font-size="22" fill="#8b949e">// lakehouse-data-platform · medallion architecture</text>
+
+  <g font-size="20" fill="#d4d4d8">
+    <rect x="60" y="150" width="190" height="320" rx="14" fill="#0f0f12" stroke="#3f3f46" stroke-width="2"/>
+    <text x="80" y="190" font-size="22" font-weight="700" fill="#ededef">sources</text>
+    <text x="80" y="240">erp.sql</text>
+    <text x="80" y="280">crm.api</text>
+    <text x="80" y="320">events.json</text>
+    <text x="80" y="360">files.csv</text>
+    <text x="80" y="440" fill="#8b949e">60+ feeds</text>
+
+    <rect x="300" y="236" width="150" height="148" rx="14" fill="#0f0f12" stroke="#79c0ff" stroke-width="2"/>
+    <text x="375" y="296" text-anchor="middle" font-size="22" font-weight="700" fill="#79c0ff">ADF</text>
+    <text x="375" y="330" text-anchor="middle" font-size="16" fill="#a1a1aa">metadata-</text>
+    <text x="375" y="352" text-anchor="middle" font-size="16" fill="#a1a1aa">driven</text>
+
+    <rect x="500" y="150" width="140" height="320" rx="14" fill="#0f0f12" stroke="#cd7f32" stroke-width="2"/>
+    <text x="570" y="200" text-anchor="middle" font-size="22" font-weight="700" fill="#e0a060">bronze</text>
+    <text x="570" y="300" text-anchor="middle" font-size="16" fill="#a1a1aa">raw</text>
+    <text x="570" y="324" text-anchor="middle" font-size="16" fill="#a1a1aa">append-only</text>
+
+    <rect x="680" y="150" width="140" height="320" rx="14" fill="#0f0f12" stroke="#a1a1aa" stroke-width="2"/>
+    <text x="750" y="200" text-anchor="middle" font-size="22" font-weight="700" fill="#d4d4d8">silver</text>
+    <text x="750" y="300" text-anchor="middle" font-size="16" fill="#a1a1aa">cleaned</text>
+    <text x="750" y="324" text-anchor="middle" font-size="16" fill="#a1a1aa">conformed</text>
+
+    <rect x="860" y="150" width="140" height="320" rx="14" fill="#0f0f12" stroke="#e3b341" stroke-width="2"/>
+    <text x="930" y="200" text-anchor="middle" font-size="22" font-weight="700" fill="#e3b341">gold</text>
+    <text x="930" y="300" text-anchor="middle" font-size="16" fill="#a1a1aa">business</text>
+    <text x="930" y="324" text-anchor="middle" font-size="16" fill="#a1a1aa">marts</text>
+
+    <text x="750" y="510" text-anchor="middle" font-size="18" fill="#8b949e">databricks · delta lake</text>
+    <path d="M500 484h500" stroke="#3f3f46" stroke-width="2" stroke-dasharray="6 6"/>
+
+    <rect x="1040" y="236" width="110" height="148" rx="14" fill="#0f0f12" stroke="#4ade80" stroke-width="2"/>
+    <text x="1095" y="296" text-anchor="middle" font-size="18" font-weight="700" fill="#4ade80">pg</text>
+    <text x="1095" y="326" text-anchor="middle" font-size="16" fill="#a1a1aa">serve</text>
+    <text x="1095" y="348" text-anchor="middle" font-size="16" fill="#a1a1aa">+ APIs</text>
+  </g>
+
+  <g stroke="#4ade80" stroke-width="3" fill="none" marker-end="url(#a)">
+    <path d="M252 310h44"/>
+    <path d="M452 310h44"/>
+    <path d="M642 310h34"/>
+    <path d="M822 310h34"/>
+    <path d="M1002 310h34"/>
+  </g>
+  <text x="60" y="574" font-size="20" fill="#a1a1aa"><tspan fill="#4ade80">$</tspan> new source: ~3 weeks → ~2 days · nightly window: 6 h → 75 min</text>
+</svg>

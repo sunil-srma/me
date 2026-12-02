@@ -1,0 +1,28 @@
+---
+interface Props {
+  /** Title shown in the window bar, e.g. "yourname@portfolio: ~". */
+  title: string;
+  class?: string;
+}
+const { title, class: className } = Astro.props;
+---
+
+<div
+  class:list={[
+    'overflow-hidden rounded-xl border border-border bg-surface/90 shadow-2xl shadow-black/20 backdrop-blur-sm',
+    className,
+  ]}
+>
+  <div class="flex items-center gap-3 border-b border-border bg-surface-2 px-4 py-2.5">
+    <span class="flex gap-1.5" aria-hidden="true">
+      <span class="size-3 rounded-full bg-[#ff5f57]"></span>
+      <span class="size-3 rounded-full bg-[#febc2e]"></span>
+      <span class="size-3 rounded-full bg-[#28c840]"></span>
+    </span>
+    <span class="flex-1 truncate text-center font-mono text-xs text-muted">{title}</span>
+    <span class="w-[3.25rem]" aria-hidden="true"></span>
+  </div>
+  <div class="p-5 font-mono text-sm leading-relaxed sm:p-8">
+    <slot />
+  </div>
+</div>

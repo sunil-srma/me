@@ -1,0 +1,140 @@
+---
+import { render } from 'astro:content';
+import Icon from '../../components/Icon.astro';
+import Prose from '../../components/Prose.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPosts, getProfile, type Post } from '../../lib/content';
+import { formatDate, readingTime, toISODate } from '../../lib/format';
+import { personSchema } from '../../lib/schema';
+import { url } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  // Posts are newest first: "newer" is the previous entry, "older" the next one.
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: { post, newer: posts[index - 1], older: posts[index + 1] },
+  }));
+}
+
+interface Props {
+  post: Post;
+  newer?: Post;
+  older?: Post;
+}
+
+const { post, newer, older } = Astro.props;
+const { title, description, date, updated, tags, cover } = post.data;
+const { Content } = await render(post);
+const profile = await getProfile();
+const site = Astro.site ?? Astro.url;
+const minutes = readingTime(post.body);
+const canonical = new URL(url(`/writing/${post.id}/`), site).href;
+
+const jsonLd = {
+  '@type': 'BlogPosting',
+  headline: title,
+  description,
+  datePublished: date.toISOString(),
+  dateModified: (updated ?? date).toISOString(),
+  url: canonical,
+  mainEntityOfPage: canonical,
+  keywords: tags.join(', '),
+  wordCount: post.body?.match(/\S+/g)?.length ?? 0,
+  inLanguage: 'en',
+  ...(cover && { image: new URL(url(cover), site).href }),
+  author: personSchema(profile, site),
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  image={cover}
+  type="article"
+  publishedTime={date}
+  modifiedTime={updated}
+  tags={tags}
+  jsonLd={jsonLd}
+>
+  <article class="wrap">
+    <nav aria-label="Breadcrumb" class="pt-10 font-mono text-sm text-muted">
+      <ol class="flex flex-wrap items-center gap-1">
+        <li><a class="hover:text-fg" href={url('/writing/')}>writing</a></li>
+        <li aria-hidden="true">/</li>
+        <li aria-current="page" class="truncate text-fg">{post.id}</li>
+      </ol>
+    </nav>
+
+    <header class="max-w-[72ch] pt-8 pb-10">
+      <h1 class="text-3xl leading-tight font-semibold text-fg sm:text-4xl">{title}</h1>
+      <p class="mt-4 text-base text-soft sm:text-lg">{description}</p>
+      <p class="mt-5 flex flex-wrap gap-x-3 gap-y-1 font-mono text-xs text-muted">
+        <span>
+          <time datetime={toISODate(date)}>{formatDate(date)}</time>
+          {
+            updated && (
+              <>
+                {' '}
+                (updated <time datetime={toISODate(updated)}>{formatDate(updated)}</time>)
+              </>
+            )
+          }
+        </span>
+        <span aria-hidden="true">·</span>
+        <span>{minutes} min read</span>
+        {
+          tags.length > 0 && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>{tags.map((tag) => `#${tag}`).join(' ')}</span>
+            </>
+          )
+        }
+        {post.data.draft && <span class="text-tok-keyword">[draft — not published]</span>}
+      </p>
+    </header>
+
+    <Prose>
+      <Content />
+    </Prose>
+
+    <footer class="mt-16 max-w-[72ch] border-t border-border pt-8">
+      <nav aria-label="More posts" class="grid grid-cols-1 gap-4 font-mono text-sm sm:grid-cols-2">
+        {
+          older ? (
+            <a
+              href={url(`/writing/${older.id}/`)}
+              class="group rounded-xl border border-border bg-surface p-4 hover:border-accent/60"
+            >
+              <span class="flex items-center gap-1 text-xs text-muted">
+                <Icon name="arrow-left" size={14} /> older
+              </span>
+              <span class="mt-1 block text-fg group-hover:text-accent">{older.data.title}</span>
+            </a>
+          ) : (
+            <span class="hidden sm:block" />
+          )
+        }
+        {
+          newer && (
+            <a
+              href={url(`/writing/${newer.id}/`)}
+              class="group rounded-xl border border-border bg-surface p-4 text-right hover:border-accent/60"
+            >
+              <span class="flex items-center justify-end gap-1 text-xs text-muted">
+                newer <Icon name="arrow-right" size={14} />
+              </span>
+              <span class="mt-1 block text-fg group-hover:text-accent">{newer.data.title}</span>
+            </a>
+          )
+        }
+      </nav>
+      <p class="mt-8 font-mono text-sm">
+        <a href={url('/writing/')} class="text-muted hover:text-accent">
+          <span aria-hidden="true">cd ..</span><span class="sr-only">Back to all posts</span>
+        </a>
+      </p>
+    </footer>
+  </article>
+</BaseLayout>

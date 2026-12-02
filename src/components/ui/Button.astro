@@ -1,0 +1,23 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { buttonClass, type ButtonSize, type ButtonVariant } from '../../lib/ui';
+import { isExternal } from '../../lib/url';
+
+interface Props extends HTMLAttributes<'a'> {
+  href: string;
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+}
+
+const { href, variant, size, class: className, ...rest } = Astro.props;
+const external = isExternal(href);
+---
+
+<a
+  href={href}
+  class={buttonClass({ variant, size }, className ?? '')}
+  {...external ? { rel: 'noopener noreferrer', target: '_blank' } : {}}
+  {...rest}
+>
+  <slot />
+</a>

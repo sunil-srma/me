@@ -1,0 +1,91 @@
+---
+import PageHeader from '../components/PageHeader.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getSkills } from '../lib/content';
+import { slugify } from '../lib/format';
+import { SKILL_LEVEL_META } from '../lib/site';
+
+const { groups } = await getSkills();
+---
+
+<BaseLayout
+  title="Skills"
+  description="Languages, frontend, backend, databases, AI & data, and leadership skills."
+>
+  <div class="wrap">
+    <PageHeader
+      command="cat skills.json | jq '.groups[].title'"
+      title="Skills"
+      description="What I reach for, grouped by area. Levels are honest self-assessments, not keyword bingo."
+    >
+      <p class="mt-6 flex flex-wrap gap-x-5 gap-y-1 font-mono text-xs text-muted" aria-hidden="true">
+        {
+          Object.values(SKILL_LEVEL_META).map((meta) => (
+            <span class="inline-flex items-center gap-2">
+              <span class="flex gap-0.5">
+                {[1, 2, 3].map((dot) => (
+                  <span
+                    class:list={[
+                      'size-1.5 rounded-full',
+                      dot <= meta.score ? 'bg-accent' : 'bg-border-strong',
+                    ]}
+                  />
+                ))}
+              </span>
+              {meta.label.toLowerCase()}
+            </span>
+          ))
+        }
+      </p>
+    </PageHeader>
+
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        groups.map((group) => {
+          const id = `skills-${slugify(group.title)}`;
+          return (
+            <section
+              aria-labelledby={id}
+              class="rounded-xl border border-border bg-surface p-5 transition-colors hover:border-border-strong"
+            >
+              <h2 id={id} class="text-base font-semibold text-fg">
+                <span class="text-accent" aria-hidden="true">
+                  ./
+                </span>
+                {group.title}
+              </h2>
+              {group.description && <p class="mt-1 text-sm text-muted">{group.description}</p>}
+              <ul class="mt-4 space-y-2.5">
+                {group.items.map((item) => {
+                  const meta = item.level ? SKILL_LEVEL_META[item.level] : undefined;
+                  return (
+                    <li class="flex items-start justify-between gap-4 text-sm">
+                      <span class="min-w-0">
+                        <span class="text-fg">{item.name}</span>
+                        {item.note && <span class="block text-xs text-muted">{item.note}</span>}
+                      </span>
+                      {meta && (
+                        <span class="mt-1.5 flex shrink-0 gap-0.5" title={meta.label}>
+                          <span class="sr-only">{meta.label}</span>
+                          {[1, 2, 3].map((dot) => (
+                            <span
+                              aria-hidden="true"
+                              class:list={[
+                                'size-1.5 rounded-full',
+                                dot <= meta.score ? 'bg-accent' : 'bg-border-strong',
+                              ]}
+                            />
+                          ))}
+                        </span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          );
+        })
+      }
+    </div>
+  </div>
+</BaseLayout>

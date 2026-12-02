@@ -1,0 +1,22 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
+
+  - package-ecosystem: npm # also handles pnpm-lock.yaml
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      dependencies:
+        update-types: [minor, patch]
+    ignore:
+      # Major upgrades (e.g. Astro 6, which needs Node 22) are done by hand — see README.
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']

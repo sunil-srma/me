@@ -6,7 +6,7 @@
 
 backend:
   name: github
-  repo: your-username/your-username.github.io
+  repo: sunil-srma/sunil-srma.github.io
   branch: main
   # URL of your sveltia-cms-auth Cloudflare Worker (see README → "CMS sign-in").
   # Without it you can still sign in with a GitHub personal access token.
